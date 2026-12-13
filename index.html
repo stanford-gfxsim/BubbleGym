@@ -253,7 +253,7 @@
   th{font-weight:600}
 
   /* ---- resource cards (paper / supplement / code) ---- */
-  .rescards{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;
+  .rescards{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;
             margin:30px 0 12px; text-align:left}
   .rescards a{display:block; border:1px solid var(--rule); border-radius:10px;
               padding:16px 18px; background:var(--panel); color:var(--ink)}
@@ -263,6 +263,7 @@
                font-weight:600}
   .rescards .s{display:block; font-size:13.5px; color:var(--muted); margin-top:3px}
   .rescards a:hover .t{color:var(--accent)}
+  @media (max-width:900px){ .rescards{grid-template-columns:repeat(2,1fr)} }
   @media (max-width:700px){ .rescards{grid-template-columns:1fr} }
 
   /* ---- supplemental video ----
@@ -514,6 +515,11 @@
         <span class="ico">&#128206;</span>
         <span class="t">Supplement</span>
         <span class="s">PDF &middot; author&rsquo;s version</span>
+      </a>
+      <a href="slides/index.html">
+        <span class="ico">&#127902;</span>
+        <span class="t">Slides</span>
+        <span class="s">In browser &middot; with videos and sound</span>
       </a>
       <a href="https://github.com/stanford-gfxsim/BubbleGym">
         <span class="ico">&#128187;</span>

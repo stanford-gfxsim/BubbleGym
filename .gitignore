@@ -16,6 +16,8 @@ outputs
 # ...except the project page's own media (the hero carousel videos and posters).
 !results/media/
 !results/media/*.mp4
+# ...and the clips of the browser version of the talk slides.
+!/slides/media/*.mp4
 
 # Raw simulation output under dataset/ is not versioned, but the released
 # artifacts are: the format README, the 10k benchmark CSV and the four paper

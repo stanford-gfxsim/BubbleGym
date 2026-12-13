@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BubbleGym talk slides, SIGGRAPH Asia 2026</title>
+<meta name="description" content="Slides of the BubbleGym talk at SIGGRAPH Asia 2026.">
+<style>
+:root{--bar:46px;--ink:#e8edf4;--dim:#93a0b1;--accent:#6a9be0}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0d1117;color:var(--ink);overflow:hidden;font:14px/1.3 system-ui,"Segoe UI",sans-serif}
+#view{position:fixed;inset:0 0 var(--bar) 0;display:grid;place-items:center;touch-action:pan-y pinch-zoom}
+#stage{position:relative;overflow:hidden;background:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;
+  width:min(100vw,calc((100vh - var(--bar))*16/9));aspect-ratio:16/9}
+@supports(height:100dvh){#stage{width:min(100vw,calc((100dvh - var(--bar))*16/9))}}
+#stage img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
+#stage img.fade{animation:f .7s ease}
+@keyframes f{from{opacity:0}}
+#stage video{position:absolute;visibility:hidden;object-fit:fill}
+#stage video.on{visibility:visible}
+#play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:50%;border:0;padding:0;
+  background:rgba(13,17,23,.72);color:#fff;cursor:pointer;display:none;place-items:center}
+#play.on{display:grid}#play:hover{background:var(--accent)}
+#play svg{width:30px;height:30px;margin-left:4px}
+#bar{position:fixed;inset:auto 0 0 0;height:var(--bar);display:flex;align-items:center;gap:2px;padding:0 10px;background:#161c26}
+#bar button{width:38px;height:38px;flex:none;border:0;border-radius:6px;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#bar button:hover{background:#273142}
+#bar svg{width:20px;height:20px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#seek{flex:1;min-width:40px;margin:0 10px;accent-color:var(--accent);height:20px;cursor:pointer}
+#num{min-width:58px;text-align:center;color:var(--dim);font-variant-numeric:tabular-nums}
+#grid{position:fixed;inset:0 0 var(--bar) 0;overflow:auto;padding:16px;background:#0d1117;display:none;
+  grid-template-columns:repeat(auto-fill,minmax(min(220px,44vw),1fr));gap:12px;align-content:start;grid-auto-rows:max-content}
+#grid.on{display:grid}
+#grid button{position:relative;border:2px solid transparent;padding:0;border-radius:4px;overflow:hidden;background:#222b38;aspect-ratio:16/9;cursor:pointer}
+#grid button[aria-current=true],#grid button:hover{border-color:var(--accent)}
+#grid img{width:100%;height:100%;display:block}
+#grid span{position:absolute;left:0;bottom:0;padding:1px 7px;background:rgba(13,17,23,.8);color:#fff;font-size:12px}
+:fullscreen{--bar:0px}:fullscreen #bar{display:none}
+:fullscreen.idle #stage{cursor:none}
+@media(prefers-reduced-motion:reduce){#stage img.fade{animation:none}}
+@media print{#bar,#play{display:none}}
+</style>
+</head>
+<body>
+<main id="view"><div id="stage" aria-live="polite"></div></main>
+<div id="grid" aria-label="All slides"></div>
+<nav id="bar" aria-label="Slide controls">
+<button id="prev" aria-label="Previous" title="Previous (left arrow)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="next" aria-label="Next" title="Next (right arrow or space)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<input id="seek" type="range" min="1" value="1" aria-label="Slide">
+<span id="num"></span>
+<button id="mute" aria-label="Mute" aria-pressed="false" title="Mute (m)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="x" d="M17 9.5l5 5m0-5l-5 5" style="display:none"/></svg></button>
+<button id="all" aria-label="All slides" title="All slides (o)"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+<button id="full" aria-label="Full screen" title="Full screen (f)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<script>
+(function(){
+// v: [clip, left%, top%, width%, height%, silent]; g: clips that start together, group after group
+var D=[{"n":1,"img":["s01_0.webp"],"alt":"BubbleGym: A Practical Shape-to-Frequency Model for Acoustic Bubbles. Zhehao Li1, Kui Wu2, Wei Li3, Doug James1 1Stanford University 2Independent Researcher 3Shanghai Jiao Tong University"},{"n":2,"img":["s02_0.webp"],"alt":"Physics-based simulation of water sound. Efficient and high-fidelity water sound simulation is challenging.. Images by Xim O'Connell, Gianluca Gerardi, Jonas Kernwein (from left to right)"},{"n":3,"img":["s03_0.webp"],"alt":"Role of bubbles in water sound. Bubbles are the main sources contributing to the sound of water."},{"n":4,"img":["s04_0.webp"],"alt":"The resonant frequency of a bubble. The celebrated frequency formula of spherical bubbles [Minnaert 1933]:. Source: M. Minnaert, Philosophical Magazine (1933)."},{"n":5,"img":["s05_0.webp"],"alt":"Real-world bubbles are nonspherical. A wide range of bubble shapes in turbulent flows:. Images by Jonas Kernwein, Stefano Zocca, Juan Chavez (from left to right)"},{"n":6,"img":["s06_0.webp"],"alt":"Pitch shift as a bubble deforms. It can slide by several semitones, like bending a guitar string.. (Test tone used to show bubble frequency)","v":[["guitar",12.92,37.231,46.4,46.741,0],["deform_bem",61.302,37.231,17.528,46.741,0]],"g":[[0],[1]]},{"n":7,"img":["s07_0.webp"],"alt":"Map from a bubble’s shape to its resonant frequency:. Nonsphericity"},{"n":8,"img":["s08_0.webp"],"alt":""},{"n":9,"img":["s09_0.webp","s09_1.webp"],"alt":"However, BEM is slow. Source: Langlois et al. SIGGRAPH 2016"},{"n":10,"img":["s10_0.webp"],"alt":"Insight: frequency depends on a low-dimensional subspace of shape. Our goal: Fast + Accurate"},{"n":11,"img":["s11_0.webp"],"alt":"Closed-form model: Ellipsoid proxy. Carlson symmetric form of the elliptic integral of the first kind"},{"n":12,"img":["s12_0.webp"],"alt":"Is the ellipsoid proxy good enough? (Ellipsoidal deformation). BEM = Ellipsoid","v":[["ellip_bem",14.545,29.721,20.463,54.569,0],["curve_ellipsoid",39.832,35.876,47.54,42.258,1]],"g":[[0,1]]},{"n":13,"img":["s13_0.webp"],"alt":"Ellipsoid proxy is not good enough! (Enright test). Ground truth. BEM. Minnaert. Ellipsoid. Constant Frequency","v":[["deform_bem",2.66,27.431,18.156,48.416,0],["deform_minnaert",22.651,27.361,18.156,48.416,0],["deform_ellipsoid",42.428,27.431,18.156,48.416,0],["curve_enright",61.151,33.953,38.085,33.853,1]],"g":[[0,3],[1,3],[2,3]]},{"n":14,"img":["s14_0.webp"],"alt":"How big is the bubble shape space?","v":[["gallery",0.0,0.0,100.0,100.0,1]],"g":[[0]],"auto":1},{"n":15,"img":["s15_0.webp"],"alt":"BubbleGym dataset. 10K bubbles from simulation with realistic shape distribution, normalized to unit volume with ground truth BEM frequencies."},{"n":16,"img":["s16_0.webp"],"alt":"How to describe bubble shapes?. Bubbles come in many shapes in the dataset: Elongated or flattened Bulging out or caving in With lobes, necks and thin filaments. Bubble color corresponds to frequency. low. high"},{"n":17,"img":["s17_0.webp","s17_1.webp","s17_2.webp","s17_3.webp","s17_4.webp"],"alt":"What makes a good shape descriptor?. Invariant to rotation and scale (size is already handled by volume) A few global scalars, not per-vertex features Informative about frequency (capacitance) Cheap to evaluate"},{"n":18,"img":["s18_0.webp","s18_1.webp","s18_2.webp"],"alt":"What should the descriptor capture?. Essentially, a bubble’s frequency is determined by its capacitance. For a given volume, the sphere has the smallest capacitance."},{"n":19,"img":["s19_0.webp","s19_1.webp","s19_2.webp","s19_3.webp"],"alt":"What should the descriptor capture?. Level 1 – Inertia: overall proportions: elongated or flattened Level 2 – Nonsphericity: surface excess over the equal-volume sphere Level 3 – Concavity: dents, lobes, necks and filaments. Bubble color corresponds to frequency. low. high"},{"n":20,"img":["s20_0.webp","s20_1.webp"],"alt":"1. Inertia-based shape descriptors. The two relative principal moments of inertia capture how a bubble is stretched or flattened:. diagonalizing. Bubble color corresponds to frequency"},{"n":21,"img":["s21_0.webp"],"alt":"1. Inertia-based shape descriptors. As discussed before, it cannot distinguish bubbles well."},{"n":22,"img":["s22_0.webp","s22_1.webp","s22_2.webp"],"alt":"2. Nonsphericity descriptors. area. Isoperimetric inequality"},{"n":23,"img":["s23_0.webp"],"alt":"2. Nonsphericity descriptors. area. total mean curvature. Isoperimetric inequality. Minkowski inequality (For convex shapes)"},{"n":24,"img":["s24_0.webp"],"alt":"2. Nonsphericity descriptors. area. total mean curvature. Willmore (bending) energy. Isoperimetric inequality. Minkowski inequality (For convex shapes). Willmore inequality"},{"n":25,"img":["s25_0.webp"],"alt":"2. Nonsphericity descriptors. area. total mean curvature. Willmore (bending) energy. [Pólya and Szegő , 1951]"},{"n":26,"img":["s26_0.webp"],"alt":"2. Nonsphericity descriptors. area. total mean curvature. Willmore (bending) energy. [Pólya and Szegő , 1951]"},{"n":27,"img":["s27_0.webp","s27_1.webp"],"alt":"2. Nonsphericity descriptors. Bubble color corresponds to frequency"},{"n":28,"img":["s28_0.webp"],"alt":"2. Nonsphericity descriptors. We define three descriptors to measure bubbles’ nonsphericity:","v":[["levels_nonsphericity",16.973,34.369,58.316,58.316,1]],"g":[[0]]},{"n":29,"img":["s29_0.webp"],"alt":"2. Nonsphericity descriptors. This works better. But nonsphericity doesn’t tell whether a shape bulges out or caves in."},{"n":30,"img":["s30_0.webp"],"alt":"3. Concavity descriptors. We introduce three more concavity ratios to compare the same measures with the convex hull (= 1 for a convex shape):"},{"n":31,"img":["s31_0.webp"],"alt":"3. Concavity descriptors. We introduce three more concavity ratios to compare the same measures with the convex hull (= 1 for a convex shape):. Bubble color corresponds to frequency"},{"n":32,"img":["s32_0.webp"],"alt":"3. Concavity descriptors. We introduce three more concavity ratios:","v":[["levels_concavity",17.195,31.735,61.972,61.972,1]],"g":[[0]]},{"n":33,"img":["s33_0.webp"],"alt":"3. Concavity descriptors. It complements nonsphericity to help separate the complex shapes."},{"n":34,"img":["s34_0.webp"],"alt":"3. Concavity descriptors. It complements nonsphericity to help separate the complex shapes.","fade":1},{"n":35,"img":["s35_0.webp"],"alt":"The shape-frequency space of bubbles"},{"n":36,"img":["s36_0.webp"],"alt":"Learning-based model"},{"n":37,"img":["s37_0.webp"],"alt":"","v":[["morph",0.0,0.0,100.0,100.0,0]],"g":[[0]]},{"n":38,"img":["s38_0.webp","s38_1.webp"],"alt":"Good descriptors make regression easy. The descriptors do the heavy lifting: even simple regressors track BEM Example: a linear model:"},{"n":39,"img":["s39_0.webp"],"alt":"Results"},{"n":40,"img":["s40_0.webp"],"alt":"Bubble Theater (Enright Test) (Test tone used to show bubble frequency). BEM. Ground truth avg 27499 ms per shape. Minnaert. Ours. Constant Frequency Cost: 4e-5 ms, avg error: 7.462%. Cost: 50.8 ms (541x) avg error: 0.694%","v":[["curve_enright_ours",56.564,32.356,42.402,37.691,1],["deform_bem",3.175,29.159,16.77,44.721,0],["deform_minnaert",20.91,29.159,16.77,44.721,0],["deform_ours",38.737,29.012,16.808,44.821,0]],"g":[[1,0],[2,0],[3,0],[1,0]]},{"n":41,"img":["s41_0.webp"],"alt":"Single Rising Bubble (BEM ground truth)","v":[["rising_bem",46.882,0.0,37.5,100.0,0]],"g":[[0]]},{"n":42,"img":["s42_0.webp"],"alt":"Single Rising Bubble (Ours)","v":[["rising_ours",46.882,0.0,37.5,100.0,0]],"g":[[0]]},{"n":43,"img":["s43_0.webp"],"alt":"Single Rising Bubble (Minnaert model)","v":[["rising_minnaert",46.882,0.0,37.5,100.0,0]],"g":[[0]]},{"n":44,"img":["s44_0.webp"],"alt":"Single Rising Bubble (Ours)","v":[["rising_ours",46.882,0.0,37.5,100.0,0]],"g":[[0]]},{"n":45,"img":["s45_0.webp"],"alt":"Fruit Splash! (BEM ground truth) 17 hrs for frequency estimation","v":[["fruit_bem",37.507,0.0,56.25,100.0,0]],"g":[[0]]},{"n":46,"img":["s46_0.webp"],"alt":"Fruit Splash! (Ours) 1 min for frequency estimation (>1000x speed up)","v":[["fruit_ours",37.507,0.0,56.25,100.0,0]],"g":[[0]]},{"n":47,"img":["s47_0.webp"],"alt":"Fruit Splash! (Minnaert model)","v":[["fruit_minnaert",37.507,0.0,56.25,100.0,0]],"g":[[0]]},{"n":48,"img":["s48_0.webp"],"alt":"Fruit Splash! (Ours)","v":[["fruit_ours",37.507,0.0,56.25,100.0,0]],"g":[[0]]},{"n":49,"img":["s49_0.webp"],"alt":"Exhalation (Ours)","v":[["exhale_ours",41.114,0.0,49.036,100.0,0]],"g":[[0]]},{"n":50,"img":["s50_0.webp"],"alt":"A practical solution to a long-standing problem: estimating bubble frequency from shape, by exploiting the low-dimensional structure of shape–frequency space.. Summary & Take-away"},{"n":51,"img":["s51_0.webp"],"alt":"Limitations. Bubble size range: limited by simulation grid resolution Pitch shift from bubble coupling / boundary effect: not considered Out-of-distribution shapes: bounded by training set diversity Sim-to-real: calibrate real bubble size distribution and forcing"},{"n":52,"img":["s52_0.webp"],"alt":"Acknowledgements. Adobe and Activision for their support. Houdini software was provided courtesy of SideFX. This work was supported in part by ONR Grant N000142512024. Zhehao Li acknowledges support from the Stanford School of Engineering Fellowship. Wei Li acknowledges support from the Shanghai Pujiang Program (25PJD058) and Shanghai Jiao Tong University startup funds."},{"n":53,"img":["s53_0.webp"],"alt":"project webpage with interactive demo!","v":[["demo",41.779,20.564,41.804,52.431,1]],"g":[[0]],"auto":1}];
+var $=function(id){return document.getElementById(id)},stage=$('stage'),grid=$('grid'),seek=$('seek');
+var cur=-1,step=0,img=null,vids=[],played=false,queue=[],run=0,muted=false,cache={};
+var play=document.createElement('button');
+play.id='play';play.setAttribute('aria-label','Play video');
+play.innerHTML='<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+seek.max=D.length;
+
+function pre(i){ // fetch the images of a nearby slide ahead of time
+  if(!D[i]||cache[i])return;
+  cache[i]=D[i].img.map(function(n){var m=new Image();m.src='slides/'+n;return m});
+}
+function clearVids(){run++;queue=[];vids.forEach(function(v){v.pause();v.removeAttribute('src');v.load();v.remove()});vids=[]}
+function draw(fade){
+  var d=D[cur],n=new Image();n.alt=d.alt;n.draggable=false;n.src='slides/'+d.img[step];
+  if(fade)n.className='fade';
+  var old=img,my=n;img=n;
+  var put=function(){ if(img!==my)return;
+    stage.querySelectorAll('img').forEach(function(o){if(o!==old)o.remove()});
+    stage.insertBefore(n,old?old.nextSibling:stage.firstChild);
+    if(old)fade?setTimeout(function(){old.remove()},750):old.remove()};
+  (n.decode?n.decode():Promise.resolve()).then(put,put);
+}
+function show(i,atEnd){
+  i=Math.max(0,Math.min(D.length-1,i));
+  if(i===cur){return}
+  var fade=D[i].fade&&i===cur+1;
+  clearVids();cur=i;played=false;
+  var d=D[i];step=atEnd?d.img.length-1:0;draw(fade);
+  (d.v||[]).forEach(function(a){
+    var v=document.createElement('video');
+    v.playsInline=true;v.preload='auto';v.muted=muted||!!a[5];v.volume=.8;v.silent=!!a[5];
+    v.style.cssText='left:'+a[1]+'%;top:'+a[2]+'%;width:'+a[3]+'%;height:'+a[4]+'%';
+    v.src='media/'+a[0]+'.mp4';stage.appendChild(v);vids.push(v);
+  });
+  stage.appendChild(play);hint();
+  seek.value=i+1;$('num').textContent=(i+1)+' / '+D.length;
+  try{history.replaceState(null,'','#'+d.n)}catch(e){}
+  pre(i+1);pre(i-1);pre(i+2);
+  if(d.auto&&!atEnd)start(d.g);
+}
+function hint(){play.classList.toggle('on',!!D[cur].v&&!played)}
+function start(groups){
+  var id=++run;played=true;hint();
+  vids.forEach(function(v){v.pause()});
+  // a play() made during the click lets later clips start with sound on phones
+  groups.slice(1).forEach(function(g){g.forEach(function(k){var v=vids[k];if(groups[0].indexOf(k)<0){var p=v.play();v.pause();if(p)p.catch(function(){})}})});
+  queue=groups.slice();group(id);
+}
+function group(id){
+  if(id!==run||!queue.length)return;
+  var g=queue.shift(),left=g.length;
+  g.forEach(function(k){
+    var v=vids[k];
+    v.onended=function(){if(id===run&&--left===0)group(id)};
+    v.onplaying=function(){v.classList.add('on')};
+    try{v.currentTime=0}catch(e){}
+    var p=v.play();
+    if(p)p.catch(function(e){ if(id!==run||e.name!=='NotAllowedError')return;
+      run++;played=false;hint(); // the browser wants a click first
+    });
+  });
+}
+function toggle(k){ // click on a clip: pause or resume; once finished, play it again
+  var act=vids.filter(function(v){return !v.paused&&!v.ended});
+  if(act.length){act.forEach(function(v){v.pause();v.held=true});return}
+  var held=vids.filter(function(v){return v.held&&!v.ended});
+  vids.forEach(function(v){v.held=false});
+  if(held.length){held.forEach(function(v){v.play()});return}
+  var one=D[cur].g.filter(function(g){return g[0]===k});start(one.length?[one[0]]:D[cur].g);
+}
+function next(){
+  var d=D[cur];
+  if(step<d.img.length-1){step++;draw();return}
+  if(d.v&&!played){start(d.g);return}
+  show(cur+1);
+}
+function prev(){ if(step>0&&!D[cur].v){step--;draw();return} show(cur-1,true) }
+function mute(){muted=!muted;vids.forEach(function(v){v.muted=muted||v.silent});
+  $('mute').setAttribute('aria-pressed',muted);$('mute').querySelector('.w').style.display=muted?'none':'';$('mute').querySelector('.x').style.display=muted?'':'none'}
+function full(){var e=document.documentElement;
+  if(document.fullscreenElement)document.exitFullscreen();else if(e.requestFullscreen)e.requestFullscreen().catch(function(){})}
+function over(on){
+  if(on&&!grid.firstChild)D.forEach(function(d,i){var b=document.createElement('button');
+    b.setAttribute('aria-label','Slide '+(i+1));b.innerHTML='<img loading="lazy" alt="" src="slides/'+d.img[d.img.length-1]+'"><span>'+(i+1)+'</span>';
+    b.onclick=function(){over(false);show(i)};grid.appendChild(b)});
+  grid.classList.toggle('on',on);
+  if(on){vids.forEach(function(v){if(!v.paused){v.pause();v.held=true}});
+    [].forEach.call(grid.children,function(b,i){b.setAttribute('aria-current',i===cur)});
+    grid.children[cur].scrollIntoView({block:'center'});grid.children[cur].focus()}
+}
+play.onclick=function(e){e.stopPropagation();step=D[cur].img.length-1;start(D[cur].g)};
+var swiped=false;
+stage.onclick=function(e){
+  if(swiped){swiped=false;return}
+  if(played){var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100,a=D[cur].v;
+    for(var k=0;k<a.length;k++)if(x>=a[k][1]&&x<=a[k][1]+a[k][3]&&y>=a[k][2]&&y<=a[k][2]+a[k][4]){toggle(k);return}}
+  next()};
+$('prev').onclick=prev;$('next').onclick=next;$('mute').onclick=mute;$('full').onclick=full;
+$('all').onclick=function(){over(!grid.classList.contains('on'))};
+seek.oninput=function(){over(false);show(seek.value-1)};
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var k=e.key,open=grid.classList.contains('on');
+  if(open){if(k==='Escape'||k==='o'){over(false);e.preventDefault()}return}
+  if((k===' '||k==='Enter')&&e.target.tagName==='BUTTON')return;
+  if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '||k==='Enter')next();
+  else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace')prev();
+  else if(k==='Home')show(0);else if(k==='End')show(D.length-1);
+  else if(k==='f')full();else if(k==='m')mute();else if(k==='o')over(true);else return;
+  e.preventDefault()});
+var tx=null,ty;
+$('view').addEventListener('touchstart',function(e){tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY;swiped=false},{passive:true});
+$('view').addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){swiped=true;setTimeout(function(){swiped=false},400);dx<0?next():prev()}});
+var idle;document.addEventListener('mousemove',function(){var r=document.documentElement;r.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){r.classList.add('idle')},2000)});
+function fromHash(){var n=+location.hash.slice(1);for(var i=0;i<D.length;i++)if(D[i].n===n)return i;return 0}
+window.addEventListener('hashchange',function(){show(fromHash())});
+show(fromHash());
+})();
+</script>
+</body>
+</html>
