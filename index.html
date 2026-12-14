@@ -266,8 +266,10 @@
   @media (max-width:900px){ .rescards{grid-template-columns:repeat(2,1fr)} }
   @media (max-width:700px){ .rescards{grid-template-columns:1fr} }
 
-  /* ---- supplemental video ----
-     YouTube embed; aspect-ratio keeps it 16:9 at any width. */
+  /* ---- supplemental and talk videos ----
+     YouTube embeds; aspect-ratio keeps them 16:9 at any width. */
+  .videofig{margin:0}
+  .videofig + .videofig{margin-top:34px}
   .scenevideo{width:100%; aspect-ratio:16/9; height:auto; display:block;
               border-radius:10px; border:1px solid var(--rule); background:#000}
 
@@ -530,13 +532,26 @@
   </section>
 
   <section id="video">
-    <h2>Video</h2>
-    <iframe class="scenevideo"
-            src="https://www.youtube-nocookie.com/embed/ySp1O2Aso1s?rel=0"
-            title="BubbleGym supplemental video"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen loading="lazy"></iframe>
+    <h2>Videos</h2>
+    <figure class="videofig">
+      <iframe class="scenevideo"
+              src="https://www.youtube-nocookie.com/embed/ySp1O2Aso1s?rel=0"
+              title="BubbleGym supplemental video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen loading="lazy"></iframe>
+      <figcaption><b>Supplemental video.</b></figcaption>
+    </figure>
+    <figure class="videofig">
+      <iframe class="scenevideo"
+              src="https://www.youtube-nocookie.com/embed/toB5lj7d8J4?rel=0"
+              title="BubbleGym talk video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen loading="lazy"></iframe>
+      <figcaption><b>Talk video.</b> Presented by Zhehao Li.
+        <a href="slides/index.html">Open the slides &#8599;</a></figcaption>
+    </figure>
   </section>
 
   <section id="demos">
